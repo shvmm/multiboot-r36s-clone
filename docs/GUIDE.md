@@ -32,7 +32,6 @@ partition too, so they can be edited and read on a PC.
 | File | What it is |
 |---|---|
 | `boot.ini` | the boot menu |
-| `boot.ini.mainline` | starts mainline directly, no menu |
 | `boot.ini.darkos` | dArkOS's own stock `boot.ini` |
 | `Image-mainline` | Linux 7.3.7 kernel |
 | `mainline-r36s-clone.fdt` | device tree: test entry |
@@ -53,7 +52,12 @@ files (`*.cfg`), captures and logs are not part of a release and stay.
 directly; copy the menu's `boot.ini` back.
 
 **Back to dArkOS only:** delete `boot.ini`, rename `boot.ini.darkos` to `boot.ini`.
-**Mainline only:** delete `boot.ini`, rename `boot.ini.mainline` to `boot.ini`.
+
+**One entry without the menu:** normally not needed, since `menu_default`
+and `menu_timeout` (below) let the menu start an entry by itself. For a card
+that should only ever start one entry, fill in the three placeholders of
+[`extras/boot.ini.single-entry`](../extras/boot.ini.single-entry) from the
+table in it and use it as `boot.ini`. It is not part of the release.
 
 **Stand-alone card:** [`r36s-clone-mainline-sdcard.img.xz`](../r36s-clone-mainline-sdcard.img.xz)
 is a whole card image (bootloader, BOOT partition with all entries, no
@@ -65,7 +69,9 @@ dArkOS). Write it with balena Etcher, Raspberry Pi Imager or
 A 4 s countdown to the default entry; any key stops it. D-pad up/down or
 VOL+/VOL- move, A or POWER starts. The default entry and the countdown are
 `menu_default` (`mainline`, `gamepad`, `darkos`, `net`, `display`, `serial`
-or `poweroff`) and `menu_timeout` at the top of `boot.ini`.
+or `poweroff`) and `menu_timeout` at the top of `boot.ini`; for example `menu_default "gamepad"`
+with `menu_timeout "1"` starts the gamepad after one second unless a key
+is pressed.
 
 ## Mainline Linux (test)
 
@@ -225,4 +231,4 @@ above is open.
 
 In an emulator (QEMU with Linux's own drivers on the PC side): gamepad 81
 checks, USB network 66, serial logger 32, USB display 25 (against the real
-`gud` driver), boot menu 43 (U-Boot sandbox).
+`gud` driver), boot menu 48 (U-Boot sandbox, including every row of the single-entry template).

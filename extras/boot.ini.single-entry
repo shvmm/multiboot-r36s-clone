@@ -1,0 +1,41 @@
+odroidgoa-uboot-config
+
+# Starts ONE entry of the R36S clone boot menu directly, without the menu.
+# Normally not needed: the menu (boot.ini) starts every entry on demand, and
+# its menu_default / menu_timeout settings can start one by itself.
+#
+# To use: replace the three placeholders below (BOOTARGS, INITRD_FILE,
+# FDT_FILE) with one row of the table, then save this file as boot.ini on
+# the BOOT partition (keep the menu's boot.ini under another name first).
+#
+#   entry             INITRD_FILE            FDT_FILE                          BOOTARGS
+#   mainline test     r36s-hwtest.uInitrd    mainline-r36s-clone.fdt           console=tty0 loglevel=7
+#   gamepad for PC    r36s-gamepad.uInitrd   mainline-r36s-clone-gamepad.fdt   console=tty0 quiet loglevel=3
+#   USB network       r36s-net.uInitrd       mainline-r36s-clone-gamepad.fdt   console=tty0 quiet loglevel=3
+#   USB display       r36s-display.uInitrd   mainline-r36s-clone-gamepad.fdt   console=tty0 quiet loglevel=3
+#   serial logger     r36s-serial.uInitrd    mainline-r36s-clone-host.fdt      console=tty0 quiet loglevel=3
+#
+# Back to the menu: delete this boot.ini and rename the menu's file back.
+# Back to dArkOS only: rename boot.ini.darkos to boot.ini.
+
+setenv bootargs "BOOTARGS"
+setenv single_initrd "INITRD_FILE"
+setenv single_fdt "FDT_FILE"
+
+setenv loadaddr "0x02000000"
+setenv initrd_loadaddr "0x01100000"
+setenv dtb_loadaddr "0x01f00000"
+setenv mainline_fdt_addr "0x01e00000"
+
+load mmc 1:1 ${loadaddr} Image-mainline
+load mmc 1:1 ${initrd_loadaddr} ${single_initrd}
+
+# The bootloader takes the FIRST "load ... .dtb" line in this file as its own
+# device tree (boot logo, power chip) and keeps it at 0x01f00000 while it runs.
+# That file must be a dArkOS one, and nothing else may be loaded at that address.
+load mmc 1:1 ${dtb_loadaddr} rk3326-r36s-type2-panel1-linux.dtb
+
+# The mainline kernel gets its own device tree at a separate address.
+load mmc 1:1 ${mainline_fdt_addr} ${single_fdt}
+
+booti ${loadaddr} ${initrd_loadaddr} ${mainline_fdt_addr}
