@@ -12,9 +12,9 @@ a USB monitor for Linux PCs and a USB serial logger.
 ## Install
 
 1. Set the card up for (d)ArkOS4Clone the normal way and let it finish its first boot.
-2. Download the files from the [latest release](https://github.com/shvmm/multiboot-r36s-clone/releases/latest)
-   (or the [`boot`](boot) folder) and copy them all to the card's BOOT partition,
-   replacing `boot.ini`.
+2. Download the zip from the [latest release](https://github.com/shvmm/multiboot-r36s-clone/releases/latest)
+   (or take the [`boot`](boot) folder), unzip it and copy all its files to the
+   card's BOOT partition, replacing `boot.ini`.
 3. Put the card back in the console and switch it on.
 
 The menu counts down 4 s to the default entry; any key stops it.

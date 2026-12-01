@@ -23,7 +23,7 @@ partition too, so they can be edited and read on a PC.
    panel1") and let it finish its first boot, including any automatic
    reboots. Its BOOT partition then has `boot.ini`, `Image`, `uInitrd` and
    `rk3326-r36s-type2-panel1-linux.dtb`, among others.
-2. Copy all files of a release (or of the [`boot`](../boot) folder) onto the
+2. Copy all files from a release's zip (or of the [`boot`](../boot) folder) onto the
    BOOT partition. `boot.ini` is replaced by the menu; `boot.ini.darkos` is
    dArkOS's stock `boot.ini` for going back. The menu starts dArkOS from its
    own `Image`, `uInitrd` and device tree, which stay as they are.
@@ -45,7 +45,7 @@ partition too, so they can be edited and read on a PC.
 
 An entry whose files are missing is left out of the menu.
 
-**Updating:** copy the new release's files over the old ones. Your settings
+**Updating:** copy the files from the new release's zip over the old ones. Your settings
 files (`*.cfg`), captures and logs are not part of a release and stay.
 
 **dArkOS updates** may replace `boot.ini`. The console then starts dArkOS

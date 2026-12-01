@@ -1,8 +1,8 @@
-# Publishes a release whose files are exactly what goes on the BOOT partition:
-# everything in boot/, one by one and as one zip. Notes: .github/release-notes.md.
+# Publishes a release with one file: a zip of everything in boot/, i.e. exactly
+# what goes on the BOOT partition. Notes: .github/release-notes.md.
 # Start it from the Actions tab (Run workflow, give the tag), or push a tag v*.
 # Running it again for an existing tag brings that release up to date: title,
-# notes and files, and removes files that are no longer in boot/.
+# notes and the zip, and removes every other file from it.
 name: release
 on:
   workflow_dispatch:
@@ -33,11 +33,11 @@ jobs:
           title="$TAG: boot files, Linux $KVER ($(date -u +%Y-%m-%d))"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "$title" --notes-file .github/release-notes.md
-            gh release upload "$TAG" boot/* "$ZIP" --clobber
+            gh release upload "$TAG" "$ZIP" --clobber
             for a in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
-              [ -e "boot/$a" ] || [ "$a" = "$ZIP" ] || gh release delete-asset "$TAG" "$a" --yes
+              [ "$a" = "$ZIP" ] || gh release delete-asset "$TAG" "$a" --yes
             done
           else
-            gh release create "$TAG" boot/* "$ZIP" --target "$GITHUB_SHA" \
+            gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" \
               --title "$title" --notes-file .github/release-notes.md
           fi
