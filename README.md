@@ -1,4 +1,4 @@
-# dualboot-r36s-clone
+# multiboot-r36s-clone
 
 A boot menu for the R36S clone that puts mainline Linux 7.3.7 and a set of USB
 tools next to (d)ArkOS4Clone: an Xbox 360 / USB gamepad, mouse, USB drive and
@@ -12,7 +12,7 @@ a USB monitor for Linux PCs and a USB serial logger.
 ## Install
 
 1. Set the card up for (d)ArkOS4Clone the normal way and let it finish its first boot.
-2. Download the files from the [latest release](https://github.com/shvmm/dualboot-r36s-clone/releases/latest)
+2. Download the files from the [latest release](https://github.com/shvmm/multiboot-r36s-clone/releases/latest)
    (or the [`boot`](boot) folder) and copy them all to the card's BOOT partition,
    replacing `boot.ini`.
 3. Put the card back in the console and switch it on.

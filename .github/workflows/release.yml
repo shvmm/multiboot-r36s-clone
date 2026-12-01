@@ -1,7 +1,8 @@
 # Publishes a release whose files are exactly what goes on the BOOT partition:
 # everything in boot/, one by one and as one zip. Notes: .github/release-notes.md.
-# Start it from the Actions tab (Run workflow, give the tag, e.g. v7.3.7), or
-# by pushing a tag v*.
+# Start it from the Actions tab (Run workflow, give the tag), or push a tag v*.
+# Running it again for an existing tag brings that release up to date: title,
+# notes and files, and removes files that are no longer in boot/.
 name: release
 on:
   workflow_dispatch:
@@ -9,7 +10,6 @@ on:
       tag:
         description: Release tag (created on main if it does not exist)
         required: true
-        default: v7.3.7
   push:
     tags: ['v*']
 permissions:
@@ -23,10 +23,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Zip the BOOT partition files
-        run: cd boot && zip -X "../r36s-boot-files-${TAG#v}.zip" *
-      - name: Create the release
         run: |
-          gh release create "$TAG" boot/* "r36s-boot-files-${TAG#v}.zip" \
-            --target "$GITHUB_SHA" \
-            --title "Linux ${TAG#v} boot files ($(date -u +%Y-%m-%d))" \
-            --notes-file .github/release-notes.md
+          KVER=$(strings boot/Image-mainline | sed -n 's/^Linux version \([^ -]*\).*/\1/p' | head -1)
+          echo "KVER=$KVER" >> "$GITHUB_ENV"
+          echo "ZIP=r36s-boot-files-$TAG.zip" >> "$GITHUB_ENV"
+          cd boot && zip -X "../r36s-boot-files-$TAG.zip" *
+      - name: Create or update the release
+        run: |
+          title="$TAG: boot files, Linux $KVER ($(date -u +%Y-%m-%d))"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$title" --notes-file .github/release-notes.md
+            gh release upload "$TAG" boot/* "$ZIP" --clobber
+            for a in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+              [ -e "boot/$a" ] || [ "$a" = "$ZIP" ] || gh release delete-asset "$TAG" "$a" --yes
+            done
+          else
+            gh release create "$TAG" boot/* "$ZIP" --target "$GITHUB_SHA" \
+              --title "$title" --notes-file .github/release-notes.md
+          fi
