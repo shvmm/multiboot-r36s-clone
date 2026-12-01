@@ -75,9 +75,20 @@ LED stays on, and the status screens show the input as "plugged" and
 "LIMITING". In one measurement (gamepad entry, default 4.5 V minimum), the
 battery drained 71 mA in this state against 281 mA with no power from the PC.
 
-Set the minimum input voltage to **4.1 V** (gamepad settings menu: hold VOL-,
-press FN, "Min input voltage"). With that and the screen dimmed to about 10 %,
-the battery stops draining and even charges a little. Don't go to 4.0 V: it
-pulls the PC's supply down until the state ends. The gamepad, USB network and
-USB display entries keep the setting applied. Software alone cannot start
-this state; the cables do. Unplugging the OTG cable ends it.
+To get the most out of it:
+
+- **Minimum input voltage 4.1 V** (gamepad settings menu: hold VOL-, press FN,
+  "Min input voltage"). Don't go to 4.0 V: it pulls the PC's supply down until
+  the state ends. The gamepad, USB network and USB display entries keep the
+  setting applied.
+- **Dim the screen** (VOL-). The backlight is a large part of the console's
+  draw, so less of it leaves more of the PC's power for the rest. At about
+  10 % brightness and 4.1 V, the battery stops draining and even charges a
+  little.
+- **OTG 5 V on.** Some modes need it on for the trick to hold. It is on by
+  default in the gamepad entry (settings menu, "OTG port 5 V") and the USB
+  network entry (Y); in the USB display entry it is off by default (Y turns it
+  on). The USB drive-only and USB sound card modes always keep it off.
+
+Software alone cannot start this state; the cables do. Unplugging the OTG
+cable ends it.
