@@ -62,6 +62,22 @@ A ready-to-flash card without dArkOS: [`r36s-clone-mainline-sdcard.img.xz`](r36s
 
 <sub>The emulator has no battery or PMIC, hence the empty power readings.</sub>
 
-## License
+## Running from the PC's USB port (charger trick)
 
-[MIT](LICENSE)
+With only the OTG cable to a PC, the console runs on its battery. To make it
+draw from the PC too:
+
+1. Connect the console's OTG port to the PC.
+2. Plug the DC charger into the console's charging port, then pull it out again.
+
+The console now keeps taking part of its power from the PC: the red charger
+LED stays on, and the status screens show the input as "plugged" and
+"LIMITING". In one measurement (gamepad entry, default 4.5 V minimum), the
+battery drained 71 mA in this state against 281 mA with no power from the PC.
+
+Set the minimum input voltage to **4.1 V** (gamepad settings menu: hold VOL-,
+press FN, "Min input voltage"). With that and the screen dimmed to about 10 %,
+the battery stops draining and even charges a little. Don't go to 4.0 V: it
+pulls the PC's supply down until the state ends. The gamepad, USB network and
+USB display entries keep the setting applied. Software alone cannot start
+this state; the cables do. Unplugging the OTG cable ends it.
