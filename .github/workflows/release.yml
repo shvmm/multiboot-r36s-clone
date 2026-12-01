@@ -1,0 +1,23 @@
+# A tag v* makes a release whose files are exactly what goes on the BOOT
+# partition: everything in boot/, one by one and as one zip. The notes come
+# from .github/release-notes.md.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip the BOOT partition files
+        run: cd boot && zip -X "../r36s-boot-files-${GITHUB_REF_NAME#v}.zip" *
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" boot/* "r36s-boot-files-${GITHUB_REF_NAME#v}.zip" \
+            --title "Linux ${GITHUB_REF_NAME#v} boot files ($(date -u +%Y-%m-%d))" \
+            --notes-file .github/release-notes.md
