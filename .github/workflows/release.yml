@@ -1,8 +1,15 @@
-# A tag v* makes a release whose files are exactly what goes on the BOOT
-# partition: everything in boot/, one by one and as one zip. The notes come
-# from .github/release-notes.md.
+# Publishes a release whose files are exactly what goes on the BOOT partition:
+# everything in boot/, one by one and as one zip. Notes: .github/release-notes.md.
+# Start it from the Actions tab (Run workflow, give the tag, e.g. v7.3.7), or
+# by pushing a tag v*.
 name: release
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (created on main if it does not exist)
+        required: true
+        default: v7.3.7
   push:
     tags: ['v*']
 permissions:
@@ -10,14 +17,16 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Zip the BOOT partition files
-        run: cd boot && zip -X "../r36s-boot-files-${GITHUB_REF_NAME#v}.zip" *
+        run: cd boot && zip -X "../r36s-boot-files-${TAG#v}.zip" *
       - name: Create the release
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" boot/* "r36s-boot-files-${GITHUB_REF_NAME#v}.zip" \
-            --title "Linux ${GITHUB_REF_NAME#v} boot files ($(date -u +%Y-%m-%d))" \
+          gh release create "$TAG" boot/* "r36s-boot-files-${TAG#v}.zip" \
+            --target "$GITHUB_SHA" \
+            --title "Linux ${TAG#v} boot files ($(date -u +%Y-%m-%d))" \
             --notes-file .github/release-notes.md
